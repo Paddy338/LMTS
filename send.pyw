@@ -103,6 +103,7 @@ class GUI:
         self.ip = ip_list
         self.net = network
 
+        self.t=toast.Toast(parent=root)
         self.msg_input = None # 消息输入框
         self.urgent = ttk.BooleanVar() # 加急状态
         self.ip_combobox = None
@@ -115,7 +116,7 @@ class GUI:
         '''
         网格布局：
         | 地址区 | 信息区 |
-        |    状态栏（横跨整行）      | 
+        | 状态栏（横跨整行） | 
         '''
         self.root.grid_rowconfigure(0, weight = 1)
         self.root.grid_rowconfigure(1, weight = 0)
@@ -191,11 +192,19 @@ class GUI:
 
         result = self.net.send_socket(dest_ip = target_ip, msg = msg_content)
         if result == "received":
-            tkmsgbox.showinfo(title = "发送端 - 提示",
-                                message = "接受端收到了您的信息。")
+            # tkmsgbox.showinfo(title = "发送端 - 提示",
+            #                     message = "接收端收到了您的信息。")
+            self.t.show_toast(
+                message="接收端收到了您的信息。",
+                bootstyle="success",
+                ico="success")
         elif result == "refused":
-            tkmsgbox.showwarning(title="发送端 - 警告",
-                                message = "发送太频繁，请稍后重试。")
+            # tkmsgbox.showwarning(title="发送端 - 警告",
+            #                     message = "发送太频繁，请稍后重试。")
+            self.t.show_toast(
+                message="发送太频繁，请稍后重试。",
+                bootstyle="warning",
+                ico="warning")
         elif result == "timeout":
             tkmsgbox.showerror(title = "发送端 - 错误",
                                 message = "网络错误：连接超时。\n请检查 IP 地址是否正确、对端电脑是否已开启接收端、网络是否畅通。")
