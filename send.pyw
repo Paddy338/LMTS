@@ -23,6 +23,31 @@ from utils import *
 LOAD_OK = 0
 RESTORED_BAK = 1
 LOAD_EMPTY = 2
+VALID_IPV4 = r"/^(localhost)|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/"
+
+class ThemeDialog(ttk.Toplevel):
+    def __init__(self):
+        pass
+
+    def is_system_dark_mode() -> bool:
+        try:
+            # Windows: 读注册表 Software\Microsoft\Windows\CurrentVersion\Themes\Personalize）
+            # 0深色，1浅色
+            import winreg
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
+            )
+            val = winreg.QueryValueEx(key, "AppsUseLightTheme")[0]
+            return val == 0
+        except:
+            return False
+
+    def _on_apply(self):
+        pass
+
+    def _on_cancel(self):
+        pass
 
 class IPAddrManager:
     '''
@@ -165,7 +190,7 @@ class GUI:
                             stick = "ew")
         self.website = ttk.Label(self.status_bar, text = "官方网站: hanbangze.tech",
                             font = ("Arial", 8), bootstyle = "secondary")
-        self.website.pack(side = "left", padx = 2, pady = 2)
+        self.website.pack(side = LEFT, padx = 2, pady = 2)
 
         try:
             self.about_icon = ttk.PhotoImage(file = "assets/ui/about.png", width=24, height=24)
@@ -173,7 +198,7 @@ class GUI:
             self.about_btn.bind("<Button-1>", lambda e: show_about(parent=self.root))
         except:
             self.about_btn = ttk.Button(self.status_bar, text = "关于", command=show_about, bootstyle="outline")
-        self.about_btn.pack(side = "right", padx = 4, pady = 4)
+        self.about_btn.pack(side = RIGHT, padx = 4, pady = 4)
 
     def add_new_ip(self):
         ip = self.ip_combobox.get().strip()

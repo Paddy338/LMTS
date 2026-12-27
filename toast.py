@@ -93,7 +93,7 @@ class Toast:
             text=self.message,
             bootstyle=f"inverse-{self.bootstyle}",
             wraplength=self._max_width,
-            justify="left")
+            justify=LEFT)
         self.message_lbl.grid(row=0, column=1, sticky=NSEW, pady=4, padx=(2, 4))
 
         self.root_frame.place(relx=0.98, rely=0.95, anchor="se")
