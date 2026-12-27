@@ -131,21 +131,31 @@ class LMTSServer:
         window.title(f'''局域网信息传输系统 (LMTS) v{VERSION} - 接收端''')
         load_window_icon(window)
 
+        # 消息 Frame：文本框+滚动条
+        msg_frame = ttk.Frame(window)
+        msg_frame.pack(padx = 2, pady = 2, expand = TRUE, fill = BOTH)
 
-        message = ttk.Text(window, font = ("Noto Sans SC", 30))
+        message = ttk.Text(msg_frame, font = ("Noto Sans SC", 30))
         message.configure(width = 25, height = 8)
         message.insert('1.0', self.break_down(text))
         message.tag_configure("center", justify = "center")
         message.tag_add("center", "1.0", 'end')
         message.config(state = DISABLED) # 只读模式：用 Text 模拟 Label
-        message.pack(padx = 2, pady = 2, expand = TRUE, fill = BOTH)
+        message.pack(side="left", fill=BOTH, expand=True)
+
+        scroll_bar = ttk.Scrollbar(msg_frame, bootstyle="round")
+        scroll_bar.config(command = message.yview) # 联动滚动条和消息框
+        message.config(yscrollcommand = scroll_bar.set)
+        scroll_bar.pack(side="right", fill="y")
     
         frm_addr = ttk.Label(window, text = f'由 {addr[0]} 发送')
         frm_addr.pack()
 
+        # 操作区：复制、另存的按钮
         btn_frame = ttk.Frame(window)
         btn_frame.pack()
-        copy_btn = ttk.Button(btn_frame, text = '复制', command = lambda: pyperclip.copy(msg_local), width = 4)
+        copy_btn = ttk.Button(btn_frame, text = '复制', 
+            command = lambda: pyperclip.copy(msg_local), width = 4)
         copy_btn.pack(padx = 4, pady = 4, side = "left")
 
         saveas_btn = ttk.Button(btn_frame, text = '另存...', 
@@ -160,19 +170,19 @@ class LMTSServer:
         recv_time_label = ttk.Label(window, text = "接收时间：" + received_time, foreground="#808080")
         recv_time_label.pack()
 
-        
+        # 底部“工具栏”
         toolbar = ttk.Frame(window)
-        toolbar.pack(side = "bottom", fill = "x")
+        toolbar.pack(side = "bottom", fill = "x", padx=8, pady=8)
         
         about_btn = ttk.Button(toolbar, text = "关于", command = show_about, bootstyle = "outline")
-        about_btn.pack(side = "right", padx = 4, pady = 4)
+        about_btn.pack(side = "right")
 
 
         website = ttk.Label(toolbar,
                         text = '官方网站: hanbangze.tech',
                         font = ("Arial",8),
                         foreground="#808080")
-        website.pack(side = "left", padx = 4)
+        website.pack(side = "left")
 
     def process_queue(self):
         """处理消息队列（从监听线程`listener()`传来的消息）\\

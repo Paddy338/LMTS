@@ -16,12 +16,14 @@
 import ttkbootstrap as ttk
 import webbrowser
 import sys
-VERSION = '1.5.4'
+VERSION = '1.6.0'
 
-def show_about():
+def show_about(parent: ttk.Window | ttk.Toplevel):
+    '''显示关于对话框'''
     top = ttk.Toplevel(title = "关于")
     top.minsize(300, 300)
-    top.maxsize(1000, 1000)
+    top.transient(parent)
+    top.position_center()
     text = ttk.Label(top, text = f'''局域网信息传输系统 (LMTS)
 版本 {VERSION}
 原作者：韩邦泽（hbzsoft）
@@ -38,7 +40,7 @@ def show_about():
                        bootstyle = 'link',
                        text = "仓库地址 (GitHub)",
                        command = lambda: webbrowser.open("https://github.com/hbzsoft/lan_message_transmission_system",0))
-    link1_2.pack(padx = 5, pady= 5 ,side = "bottom")
+    link1_2.pack(padx = 5, pady= 5, side = "bottom")
     link_frame1.pack(padx = 20, pady = 20, side = "left")
 
     link_frame2 = ttk.Labelframe(top, text = "二次开发者链接")
@@ -46,17 +48,18 @@ def show_about():
                        bootstyle = 'link',
                        text = "仓库地址 (Gitee)",
                        command = lambda: webbrowser.open("https://gitee.com/Paddy338/LMTS",0))
-    link2_1.pack(padx = 5, pady = 5,side="top")
+    link2_1.pack(padx = 5, pady = 5, side="top")
     link2_2 = ttk.Button(link_frame2,
                        bootstyle = 'link',
                        text = "仓库地址 (GitHub)",
                        command = lambda: webbrowser.open("https://github.com/Paddy338/LMTS",0))
-    link2_2.pack(padx = 5, pady = 5,side = "bottom")
+    link2_2.pack(padx = 5, pady = 5, side = "bottom")
     link_frame2.pack(padx = 20, pady = 20, side = "right")
 
     top.mainloop()
 
 def load_window_icon(root: ttk.Window | ttk.Toplevel):
+    '''加载窗口图标，适配 Windows（ICO/PNG）和 macOS/Linux（仅PNG）'''
     ico_path = "assets/appicon.ico"
     png_path = "assets/appicon.png"
 

@@ -1,5 +1,5 @@
 '''
-InnerToast v0.2：在 Ttkbootstrap 窗口内显示 Toast。
+InnerToast v0.2：在 ttkbootstrap 窗口内显示 Toast。
 
 # 已实现功能
 - 自定义图标

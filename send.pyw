@@ -17,6 +17,7 @@ import json
 import sys
 
 import ttkbootstrap as ttk
+import toast
 from utils import *
 
 LOAD_OK = 0
@@ -169,7 +170,7 @@ class GUI:
         try:
             self.about_icon = ttk.PhotoImage(file = "assets/ui/about.png", width=24, height=24)
             self.about_btn = ttk.Label(self.status_bar, image = self.about_icon)
-            self.about_btn.bind("<Button-1>", lambda e: show_about())
+            self.about_btn.bind("<Button-1>", lambda e: show_about(parent=self.root))
         except:
             self.about_btn = ttk.Button(self.status_bar, text = "关于", command=show_about, bootstyle="outline")
         self.about_btn.pack(side = "right", padx = 4, pady = 4)
