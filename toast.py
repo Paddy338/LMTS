@@ -93,7 +93,7 @@ class Toast:
             text=self.message,
             bootstyle=f"inverse-{self.bootstyle}",
             wraplength=self._max_width,
-            justify=LEFT)
+            justify="left")
         self.message_lbl.grid(row=0, column=1, sticky=NSEW, pady=4, padx=(2, 4))
 
         self.root_frame.place(relx=0.98, rely=0.95, anchor="se")
@@ -112,7 +112,7 @@ def main():
     toast = Toast(parent=root)
 
     frame1 = ttk.Frame(root)
-    frame1.pack(padx=8, pady=8, side=LEFT)
+    frame1.pack(padx=8, pady=8, side="left")
     btn1 = ttk.Button(frame1, text = "短 Toast (primary)", 
         command=lambda: toast.show_toast(
             message="测试消息",
@@ -145,7 +145,7 @@ def main():
     btn4.pack(padx=4, pady=4)
     
     frame2 = ttk.Frame()
-    frame2.pack(padx=8, pady=8, side=LEFT)
+    frame2.pack(padx=8, pady=8, side="left")
     btn5 = ttk.Button(frame2, text = "长消息", 
         command=lambda: toast.show_toast(
             message="This is a super super super super super super super super super super super super super super super super long message",

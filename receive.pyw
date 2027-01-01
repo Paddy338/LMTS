@@ -141,12 +141,12 @@ class LMTSServer:
         message.tag_configure(CENTER, justify = CENTER)
         message.tag_add("center", "1.0", 'end')
         message.config(state = DISABLED) # 只读模式：用 Text 模拟 Label
-        message.pack(side=LEFT, fill=BOTH, expand=True)
+        message.pack(side="left", fill=BOTH, expand=True)
 
         scroll_bar = ttk.Scrollbar(msg_frame, bootstyle="round")
         scroll_bar.config(command = message.yview) # 联动滚动条和消息框
         message.config(yscrollcommand = scroll_bar.set)
-        scroll_bar.pack(side=RIGHT, fill="y")
+        scroll_bar.pack(side="right", fill="y")
     
         frm_addr = ttk.Label(window, text = f'由 {addr[0]} 发送')
         frm_addr.pack()
@@ -156,7 +156,7 @@ class LMTSServer:
         btn_frame.pack()
         copy_btn = ttk.Button(btn_frame, text = '复制', 
             command = lambda: pyperclip.copy(msg_local), width = 4)
-        copy_btn.pack(padx = 4, pady = 4, side = LEFT)
+        copy_btn.pack(padx = 4, pady = 4, side = "left")
 
         saveas_btn = ttk.Button(btn_frame, text = '另存...', 
             command = lambda: self.msg_saveas(
@@ -165,24 +165,24 @@ class LMTSServer:
                 source_ip = addr[0], 
                 recv_time = received_time), 
             width = 4, bootstyle="secondary")
-        saveas_btn.pack(padx = 4, pady = 4, side = RIGHT)
+        saveas_btn.pack(padx = 4, pady = 4, side = "right")
 
         recv_time_label = ttk.Label(window, text = "接收时间：" + received_time, foreground="#808080")
         recv_time_label.pack()
 
         # 底部“工具栏”
         toolbar = ttk.Frame(window)
-        toolbar.pack(side = BOTTOM, fill = "x", padx=8, pady=8)
+        toolbar.pack(side = "bottom", fill = "x", padx=8, pady=8)
         
         about_btn = ttk.Button(toolbar, text = "关于", command = show_about, bootstyle = "outline")
-        about_btn.pack(side = RIGHT)
+        about_btn.pack(side = "right")
 
 
         website = ttk.Label(toolbar,
                         text = '官方网站: hanbangze.tech',
                         font = ("Arial",8),
                         foreground="#808080")
-        website.pack(side = LEFT)
+        website.pack(side = "left")
 
     def process_queue(self):
         """处理消息队列（从监听线程`listener()`传来的消息）\\

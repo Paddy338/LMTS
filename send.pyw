@@ -15,6 +15,7 @@ import tkinter.font as tkfont
 import socket
 import json
 import sys
+import re
 
 import ttkbootstrap as ttk
 import toast
@@ -23,15 +24,57 @@ from utils import *
 LOAD_OK = 0
 RESTORED_BAK = 1
 LOAD_EMPTY = 2
-VALID_IPV4 = r"/^(localhost)|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/"
+VALID_IPV4 = r"^(?:localhost|(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))$"
+
+def valid_ipv4(ip: str):
+    '''使用正则验证 IPv4 地址合法性'''
+    result = re.match(VALID_IPV4, ip)
+    if result != None:
+        return True
+    else: 
+        return False
 
 class ThemeDialog(ttk.Toplevel):
-    def __init__(self):
-        pass
+    '''主题切换对话框'''
+    def __init__(self, parent):
+        super().__init__(parent)
 
-    def is_system_dark_mode() -> bool:
+        self.title("发送端 - 切换主题")
+        self.geometry("400x300")
+        self.resizable(0, 0)
+        self.transient(parent)
+        self.grab_set()
+
+        contents = ttk.Frame(self, padding=8)
+        contents.pack(fill="both", expand=True)
+
+        title = ttk.Label(contents, text="切换界面主题")
+        title.pack(anchor="w", pady=(0, 8))
+
+        radios = ttk.Frame(contents)
+        radios.pack(pady=4)
+        self._theme=ttk.StringVar()
+        radio_system = ttk.Radiobutton(radios, text="跟随系统", value="auto", variable=self._theme)
+        radio_system.pack()
+        radio_light = ttk.Radiobutton(radios, text="始终浅色", value="light", variable=self._theme)
+        radio_light.pack()
+        radio_dark = ttk.Radiobutton(radios, text="始终深色", value="dark", variable=self._theme)
+        radio_dark.pack()
+
+        buttons = ttk.Frame(contents)
+        buttons.pack()
+        confirm_btn = ttk.Button(buttons, text="确定", 
+            bootstyle="primary", command=self._on_apply)
+        confirm_btn.pack(side="right", padx=4)
+        cancel_btn = ttk.Button(buttons, text="取消", 
+            bootstyle="secondary", command=self._on_cancel)
+        cancel_btn.pack(side="right", padx=4)
+
+        self.place_window_center()
+
+    def is_system_dark_mode(self) -> bool:
         try:
-            # Windows: 读注册表 Software\Microsoft\Windows\CurrentVersion\Themes\Personalize）
+            # Windows: 读注册表 Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
             # 0深色，1浅色
             import winreg
             key = winreg.OpenKey(
@@ -44,14 +87,21 @@ class ThemeDialog(ttk.Toplevel):
             return False
 
     def _on_apply(self):
-        pass
+        style = ttk.Style.get_instance()
+        if self._theme.get() == "auto":
+            if self.is_system_dark_mode(): self._theme_str="light"
+            else: self._theme_str="dark"
+        else: self._theme_str=self._theme.get()
+
+        style.theme_use("cosmo") if self._theme_str=="light" else style.theme_use("darkly")
+        self.destroy()
 
     def _on_cancel(self):
-        pass
+        self.destroy()
 
 class IPAddrManager:
     '''
-    加载、处理 IP 地址文件（目前仅支持数组格式 `/ips.json`）
+    加载、处理 IP 地址文件（支持数组格式 `/ips.json`）
     '''
     def __init__(self, file_path: str, bak_path: str):
         self.file = file_path
@@ -124,6 +174,9 @@ class UDPNetwork:
 
 
 class GUI:
+    '''
+    GUI 主类，执行渲染主界面 UI 等操作
+    '''
     def __init__(self, root: ttk.Window, ip_list: IPAddrManager, network: UDPNetwork):
         self.root = root # 主窗口
         self.ip = ip_list
@@ -156,10 +209,10 @@ class GUI:
         self.ip_entry_frame.pack(pady = 4)
         self.ip_combobox = ttk.Combobox(self.ip_entry_frame, width = 18, cursor = "xterm")
         self.ip_combobox["values"] = self.ip.get_all_ip()
-        self.ip_combobox.pack(side = LEFT, padx = 5)
+        self.ip_combobox.pack(side = "left", padx = 5)
         self.add_button = ttk.Button(self.ip_entry_frame, text = "添加",
                                      command = self.add_new_ip, bootstyle = "secondary")
-        self.add_button.pack(side = RIGHT)
+        self.add_button.pack(side = "right")
 
         self.input_hint_str = "在输入框中输入 IP 地址。\n点击“添加”将其固定至下拉选项。"
         self.input_hint = ttk.Label(self.ipaddr_form, text = self.input_hint_str)
@@ -190,7 +243,7 @@ class GUI:
                             stick = "ew")
         self.website = ttk.Label(self.status_bar, text = "官方网站: hanbangze.tech",
                             font = ("Arial", 8), bootstyle = "secondary")
-        self.website.pack(side = LEFT, padx = 2, pady = 2)
+        self.website.pack(side = "left", padx = 2, pady = 2)
 
         try:
             self.about_icon = ttk.PhotoImage(file = "assets/ui/about.png", width=24, height=24)
@@ -198,7 +251,10 @@ class GUI:
             self.about_btn.bind("<Button-1>", lambda e: show_about(parent=self.root))
         except:
             self.about_btn = ttk.Button(self.status_bar, text = "关于", command=show_about, bootstyle="outline")
-        self.about_btn.pack(side = RIGHT, padx = 4, pady = 4)
+        self.theme_btn = ttk.Button(self.status_bar, text="主题", bootstyle="link",
+            command=lambda: ThemeDialog(parent=window))
+        self.about_btn.pack(side = "right", padx = 4, pady = 4)
+        self.theme_btn.pack(side = "right", padx = 4, pady = 4)
 
     def add_new_ip(self):
         ip = self.ip_combobox.get().strip()
